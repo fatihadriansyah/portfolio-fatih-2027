@@ -181,7 +181,7 @@ export default function Experience() {
   const [showAllVolunteers, setShowAllVolunteers] = useState(false);
 
   return (
-    <section className="bg-white dark:bg-black text-zinc-900 dark:text-white py-28 md:py-36 relative z-10 overflow-hidden transition-colors duration-500">
+    <section className="bg-white dark:bg-black text-zinc-900 dark:text-white py-20 md:py-36 relative z-10 overflow-hidden transition-colors duration-500">
       <div className="max-w-6xl mx-auto px-6 md:pl-10 md:pr-20 lg:pr-24 2xl:px-10">
         {/* HEADER & TABS */}
         <motion.div
@@ -189,7 +189,7 @@ export default function Experience() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 md:mb-20 gap-8"
+          className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 md:mb-20 gap-6 md:gap-8"
         >
           <div>
             <div className="flex items-center gap-3 mb-4">
@@ -291,6 +291,155 @@ function TabButton({
 }
 
 function OrganizationTimeline() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -16 }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <MobileOrganizationTimeline />
+      <DesktopOrganizationTimeline />
+    </motion.div>
+  );
+}
+
+function MobileOrganizationTimeline() {
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(0);
+  const mobileTimelineRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: mobileTimelineRef,
+    offset: ['start 85%', 'end 65%'],
+  });
+  const lineProgress = useSpring(scrollYProgress, {
+    stiffness: 140,
+    damping: 26,
+    restDelta: 0.001,
+  });
+
+  return (
+    <div
+      ref={mobileTimelineRef}
+      className="md:hidden relative pl-7 space-y-3 py-2"
+    >
+      {/* Static Background Rail */}
+      <div
+        aria-hidden="true"
+        className="absolute left-2 top-5 bottom-5 w-px bg-purple-200 dark:bg-zinc-800/80"
+      />
+      {/* Scroll-Driven Glowing Progress Rail */}
+      <motion.div
+        aria-hidden="true"
+        style={{ scaleY: lineProgress }}
+        className="absolute left-2 top-5 bottom-5 w-px origin-top bg-gradient-to-b from-purple-600 via-violet-500 to-fuchsia-400 dark:from-purple-500 dark:via-fuchsia-400 dark:to-white shadow-[0_0_12px_rgba(147,51,234,0.5)]"
+      />
+
+      {organizations.map((item, index) => {
+        const isOpen = expandedIndex === index;
+        return (
+          <motion.div
+            key={`${item.org}-${item.role}`}
+            initial={{ opacity: 0, x: -14 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{
+              duration: 0.4,
+              delay: index * 0.05,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="relative"
+          >
+            {/* Active/Inactive Timeline Node */}
+            <div
+              className={`absolute -left-[25px] top-5 w-3 h-3 rounded-full border-2 transition-all duration-300 ${
+                isOpen
+                  ? 'bg-purple-600 border-purple-600 dark:bg-purple-500 dark:border-purple-400 scale-125 shadow-[0_0_12px_rgba(147,51,234,0.55),0_0_0_4px_#ffffff] dark:shadow-[0_0_12px_rgba(168,85,247,0.6),0_0_0_4px_#000000]'
+                  : 'bg-white dark:bg-zinc-900 border-purple-300 dark:border-zinc-600 shadow-[0_0_0_4px_#ffffff] dark:shadow-[0_0_0_4px_#000000]'
+              }`}
+            />
+
+            <div
+              className={`relative overflow-hidden rounded-2xl border transition-all duration-300 ${
+                isOpen
+                  ? 'border-purple-400/75 dark:border-purple-400/45 bg-white dark:bg-zinc-900/95 shadow-[0_12px_30px_rgba(147,51,234,0.12)] dark:shadow-[0_12px_30px_rgba(147,51,234,0.18)]'
+                  : 'border-purple-200/70 dark:border-white/10 bg-white/85 dark:bg-zinc-900/65 shadow-[0_4px_16px_rgba(124,58,237,0.04)] dark:shadow-none'
+              }`}
+            >
+              {/* Active Ambient Wash */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 transition-opacity duration-300 ${
+                  isOpen ? 'opacity-100' : 'opacity-0'
+                }`}
+                style={{
+                  background:
+                    'radial-gradient(280px circle at 90% 10%, rgba(168, 85, 247, 0.14), transparent 70%)',
+                }}
+              />
+
+              <button
+                type="button"
+                aria-expanded={isOpen}
+                onClick={() => setExpandedIndex(isOpen ? null : index)}
+                className="relative z-10 w-full text-left p-4 flex items-start justify-between gap-3 cursor-pointer"
+              >
+                <div className="min-w-0 flex-1">
+                  <span className="inline-block font-mono text-[10px] text-purple-700 dark:text-purple-200/85 bg-purple-100/80 dark:bg-purple-500/15 px-2.5 py-0.5 rounded-full border border-purple-200/80 dark:border-purple-500/20 mb-2">
+                    {item.period}
+                  </span>
+                  <h3
+                    className={`text-[15px] font-bold leading-snug transition-colors duration-300 ${
+                      isOpen
+                        ? 'text-purple-700 dark:text-purple-300'
+                        : 'text-zinc-900 dark:text-white'
+                    }`}
+                  >
+                    {item.role}
+                  </h3>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 font-medium mt-0.5">
+                    {item.org}
+                  </p>
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className={`mt-1 w-7 h-7 rounded-full shrink-0 flex items-center justify-center border transition-all duration-300 ${
+                    isOpen
+                      ? 'bg-purple-600 border-purple-600 text-white rotate-180 dark:bg-purple-500 dark:border-purple-400'
+                      : 'bg-purple-50/80 dark:bg-white/5 border-purple-200/70 dark:border-white/10 text-zinc-500 dark:text-zinc-400'
+                  }`}
+                >
+                  <ChevronDown size={14} />
+                </span>
+              </button>
+
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                    className="overflow-hidden relative z-10"
+                  >
+                    <div className="px-4 pb-4">
+                      <div className="h-px w-full bg-purple-100 dark:bg-white/10 mb-3" />
+                      <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </motion.div>
+        );
+      })}
+    </div>
+  );
+}
+
+function DesktopOrganizationTimeline() {
   const timelineRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: timelineRef,
@@ -303,24 +452,20 @@ function OrganizationTimeline() {
   });
 
   return (
-    <motion.div
+    <div
       ref={timelineRef}
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -16 }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-      className="relative pl-8 md:pl-14 space-y-6 py-4"
+      className="hidden md:block relative pl-14 space-y-6 py-4"
     >
       {/* Static Background Rail */}
       <div
         aria-hidden="true"
-        className="absolute left-2.5 md:left-4 top-6 bottom-6 w-px bg-purple-200 dark:bg-zinc-800/80"
+        className="absolute left-4 top-6 bottom-6 w-px bg-purple-200 dark:bg-zinc-800/80"
       />
       {/* Scroll-Driven Glowing Progress Rail */}
       <motion.div
         aria-hidden="true"
         style={{ scaleY: lineProgress }}
-        className="absolute left-2.5 md:left-4 top-6 bottom-6 w-px origin-top bg-gradient-to-b from-purple-600 via-violet-500 to-fuchsia-400 dark:from-purple-500 dark:via-fuchsia-400 dark:to-white shadow-[0_0_12px_rgba(147,51,234,0.5)]"
+        className="absolute left-4 top-6 bottom-6 w-px origin-top bg-gradient-to-b from-purple-600 via-violet-500 to-fuchsia-400 dark:from-purple-500 dark:via-fuchsia-400 dark:to-white shadow-[0_0_12px_rgba(147,51,234,0.5)]"
       />
 
       {organizations.map((item, index) => (
@@ -337,34 +482,34 @@ function OrganizationTimeline() {
           className="relative group"
         >
           {/* Timeline Node */}
-          <div className="absolute -left-[27px] md:-left-[45px] top-8 w-3.5 h-3.5 rounded-full bg-white dark:bg-zinc-900 border-2 border-purple-300 dark:border-zinc-600 group-hover:border-purple-600 dark:group-hover:border-purple-400 group-hover:bg-purple-600 dark:group-hover:bg-purple-500 group-hover:scale-125 transition-all duration-300 shadow-[0_0_0_4px_#ffffff] dark:shadow-[0_0_0_4px_#000000]" />
+          <div className="absolute -left-[45px] top-8 w-3.5 h-3.5 rounded-full bg-white dark:bg-zinc-900 border-2 border-purple-300 dark:border-zinc-600 group-hover:border-purple-600 dark:group-hover:border-purple-400 group-hover:bg-purple-600 dark:group-hover:bg-purple-500 group-hover:scale-125 transition-all duration-300 shadow-[0_0_0_4px_#ffffff] dark:shadow-[0_0_0_4px_#000000]" />
 
           <TiltSpotlightCard
             maxTilt={3}
             spotlightColor="rgba(168, 85, 247, 0.14)"
-            className="p-6 md:p-8"
+            className="p-8"
           >
-            <div className="flex flex-col md:flex-row gap-3 md:items-center justify-between mb-3">
+            <div className="flex flex-row gap-3 items-center justify-between mb-3">
               <div>
-                <h3 className="text-xl md:text-2xl font-bold text-zinc-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
+                <h3 className="text-2xl font-bold text-zinc-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-purple-300 transition-colors">
                   {item.role}
                 </h3>
-                <p className="text-base md:text-lg text-zinc-600 dark:text-zinc-400 font-medium mt-1">
+                <p className="text-lg text-zinc-600 dark:text-zinc-400 font-medium mt-1">
                   {item.org}
                 </p>
               </div>
-              <span className="self-start md:self-auto font-mono text-xs text-purple-700 dark:text-purple-200/80 bg-purple-100/80 dark:bg-purple-500/10 px-3.5 py-1.5 rounded-full border border-purple-200 dark:border-purple-500/20">
+              <span className="font-mono text-xs text-purple-700 dark:text-purple-200/80 bg-purple-100/80 dark:bg-purple-500/10 px-3.5 py-1.5 rounded-full border border-purple-200 dark:border-purple-500/20">
                 {item.period}
               </span>
             </div>
 
-            <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
+            <p className="text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
               {item.desc}
             </p>
           </TiltSpotlightCard>
         </motion.div>
       ))}
-    </motion.div>
+    </div>
   );
 }
 
