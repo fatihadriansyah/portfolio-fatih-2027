@@ -22,7 +22,7 @@ const CONTACT_CONFIG = {
   socials: [
     {
       name: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/muhammad-fatih-adriansyah-720095342/',
+      href: 'https://www.linkedin.com/in/fatihadriansyah/',
       isDummy: false,
     },
     {
@@ -32,8 +32,8 @@ const CONTACT_CONFIG = {
     },
     {
       name: 'WhatsApp',
-      href: 'https://wa.me/6281234567890', // DUMMY - Ganti dengan nomor WhatsApp asli
-      isDummy: true,
+      href: 'https://wa.me/6283815253814', 
+      isDummy: false,
     },
     {
       name: 'GitHub',
@@ -42,13 +42,13 @@ const CONTACT_CONFIG = {
     },
     {
       name: 'TikTok',
-      href: 'https://www.tiktok.com/@fatih_dummy', // DUMMY - Ganti dengan username TikTok asli
-      isDummy: true,
+      href: 'https://www.tiktok.com/@fatih.adriansyah', // DUMMY - Ganti dengan username TikTok asli
+      isDummy: false,
     },
     {
       name: 'Behance',
-      href: 'https://www.behance.net/fatih_dummy', // DUMMY - Ganti dengan username Behance asli
-      isDummy: true,
+      href: 'https://www.behance.net/fatihadriansyah', // DUMMY - Ganti dengan username Behance asli
+      isDummy: false,
     },
   ],
 };
