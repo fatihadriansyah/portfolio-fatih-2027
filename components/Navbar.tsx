@@ -14,7 +14,7 @@ interface NavbarProps {
 const navLinks = [
   { label: 'About', href: '#about' },
   { label: 'Gallery', href: '/gallery' },
-  { label: 'Anthology', href: 'https://novelfatih.vercel.app/' },
+  { label: 'Novel', href: 'https://novelfatih.vercel.app/' },
   { label: 'Contact', href: '#contact' },
 ];
 
